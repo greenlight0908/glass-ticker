@@ -23,7 +23,36 @@ public final class SelfCheck {
                 + "\"timestamp\":[1,2,3,4,5,6],\"indicators\":{\"quote\":[{\"close\":"
                 + "[2495.0,2490.11,null,2505.2,2520.5,2512.34]}]}}],\"error\":null}}";
 
-        List<Instrument> insts = Instrument.parseAll(Instrument.DEFAULTS + "\n# 주석\n\n잘못된줄\n");
+        List<Instrument> defaults = Instrument.parseAll(Instrument.DEFAULTS);
+        eq(defaults.size(), 8, "새 기본 종목 수");
+        eq(defaults.get(0).symbol, "NQ=F", "첫 줄은 나스닥100 선물");
+        eq(defaults.get(1).symbol.startsWith(BybitSource.PREFIX), true, "둘째 줄은 바이비트");
+
+        // 바이비트 v5 응답과 같은 구조의 표본(값은 지어낸 것). 캔들은 최신이 먼저 온다.
+        String bybitTicker = "{\"retCode\":0,\"retMsg\":\"OK\",\"result\":{\"category\":\"linear\","
+                + "\"list\":[{\"symbol\":\"SOXSUSDT\",\"lastPrice\":\"12.34\",\"prevPrice24h\":\"12.00\","
+                + "\"price24hPcnt\":\"0.028333\",\"highPrice24h\":\"12.80\",\"lowPrice24h\":\"11.90\"}]}}";
+        String bybitKline = "{\"retCode\":0,\"result\":{\"list\":[[\"3\",\"12.2\",\"12.4\",\"12.1\",\"12.34\",\"1\",\"1\"],"
+                + "[\"2\",\"12.0\",\"12.3\",\"12.0\",\"12.20\",\"1\",\"1\"],"
+                + "[\"1\",\"11.9\",\"12.1\",\"11.9\",\"12.00\",\"1\",\"1\"]]}}";
+        Quote soxs = BybitSource.parse(defaults.get(1), bybitTicker, bybitKline, 0L);
+        eq(soxs.price, 12.34, "바이비트 현재가");
+        eq(BoardRenderer.pct(soxs.changePct()), "+2.83%", "바이비트 24시간 등락률");
+        eq(soxs.series.length, 3, "바이비트 추이 개수");
+        eq(soxs.series[0], 12.0, "추이는 오래된 것부터");
+        eq(soxs.series[2], 12.34, "추이의 끝은 최신");
+        eq(BybitSource.parse(defaults.get(1), bybitTicker, null, 0L).series.length, 0,
+                "캔들 없이도 현재가는 나옴");
+        boolean bybitThrew = false;
+        try {
+            BybitSource.parse(defaults.get(1), "{\"retCode\":10001,\"retMsg\":\"symbol invalid\"}",
+                    null, 0L);
+        } catch (java.io.IOException e) {
+            bybitThrew = e.getMessage().contains("symbol invalid");
+        }
+        eq(bybitThrew, true, "바이비트 오류 응답 처리");
+
+        List<Instrument> insts = Instrument.parseAll(Instrument.OLD_DEFAULTS + "\n# 주석\n\n잘못된줄\n");
         eq(insts.size(), 6, "기본 종목 수");
         eq(insts.get(3).multiplier, 100.0, "엔/원 배수");
 

@@ -47,7 +47,8 @@ public final class TickerService extends Service {
     private static final String CHANNEL = "ticker";
     private static final int NOTIFICATION_ID = 1;
 
-    private final QuoteSource source = new YahooSource();
+    private final QuoteSource yahoo = new YahooSource();
+    private final QuoteSource bybit = new BybitSource();
     private final Map<String, Quote> quotes = new HashMap<>();
 
     private ScheduledExecutorService exec;
@@ -197,6 +198,7 @@ public final class TickerService extends Service {
             String error = null;
             for (Instrument inst : instruments) {
                 try {
+                    QuoteSource source = inst.symbol.startsWith(BybitSource.PREFIX) ? bybit : yahoo;
                     quotes.put(inst.key(), source.fetch(inst));
                     ok++;
                 } catch (Exception e) {

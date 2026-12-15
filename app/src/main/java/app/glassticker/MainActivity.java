@@ -115,8 +115,11 @@ public final class MainActivity extends Activity {
         instrumentsEdit.setTextSize(14);
         instrumentsEdit.setText(settings.instrumentsText());
         root.addView(instrumentsEdit);
-        root.addView(text("심볼은 Yahoo Finance 표기입니다. 예: ^KS11 코스피, ^KQ11 코스닥, KRW=X 원/달러, "
-                + "^IXIC 나스닥, ^GSPC S&P500, ^DJI 다우, ^N225 닛케이, EURKRW=X 유로/원", 12));
+        root.addView(text("심볼은 Yahoo Finance 표기입니다. 예: NQ=F 나스닥100 선물, ES=F S&P500 선물, "
+                + "^KS11 코스피, ^KQ11 코스닥, KRW=X 원/달러, ^IXIC 나스닥, ^GSPC S&P500.\n"
+                + "바이비트 USDT 무기한 선물은 앞에 bybit: 를 붙입니다. 예: bybit:SOXSUSDT, bybit:SOXLUSDT, "
+                + "bybit:BTCUSDT (등락률은 24시간 전 대비).\n"
+                + "위에서부터 6개가 첫 화면에 나옵니다.", 12));
 
         Config c = settings.config();
         root.addView(section("표시"));
@@ -171,7 +174,7 @@ public final class MainActivity extends Activity {
 
         root.addView(button("설정 저장 · 적용", v -> saveSettings(true)));
 
-        root.addView(text("\n시세는 Yahoo Finance 비공식 엔드포인트에서 받으며 몇 분~20분 지연될 수 있습니다. "
+        root.addView(text("\n시세는 Yahoo Finance 비공식 엔드포인트(몇 분~20분 지연 가능)와 바이비트 공개 API에서 받습니다. "
                 + "참고용이며 매매 판단의 근거로 쓰기에는 부적합합니다.", 12));
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(

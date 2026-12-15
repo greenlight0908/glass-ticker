@@ -10,8 +10,8 @@ android {
         applicationId = "app.glassticker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     // 저장소에 포함된 고정 디버그 키로 서명 → 다시 빌드해도 덮어쓰기 설치가 됩니다.

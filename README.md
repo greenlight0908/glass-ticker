@@ -13,7 +13,12 @@ Yahoo Finance ──(30초마다)──▶ 폰 앱 ──▶ Hi Rokid ──(블
 - **종목별 그래프**: 현재가, 등락폭, 당일 추이(글자 그래프), 저가·고가.
 - 둘을 번갈아 보여 주는 것이 기본값입니다.
 
-기본 종목: 코스피, 코스닥, 원/달러, 엔/원(100엔), 나스닥, S&P500. 앱에서 바꿀 수 있습니다.
+기본 종목: 나스닥100 선물(NQ=F), SOXS 무기한 선물(바이비트), 코스피, 코스닥, 원/달러, 엔/원(100엔), 나스닥, S&P500.
+앞의 6개가 첫 화면에 나오고, 앱에서 순서와 종목을 바꿀 수 있습니다.
+
+- Yahoo Finance 심볼은 그대로 적습니다. 예: `나스닥100선물,NQ=F`
+- 바이비트 USDT 무기한 선물은 앞에 `bybit:`를 붙입니다. 예: `SOXS,bybit:SOXSUSDT`
+  바이비트 종목의 등락률은 전일 종가가 아니라 24시간 전 가격 대비입니다.
 
 ## APK 만들기
 
@@ -110,7 +115,7 @@ Yahoo Finance ──(30초마다)──▶ 폰 앱 ──▶ Hi Rokid ──(블
 | 파일 | 역할 |
 |---|---|
 | `Instrument`, `Quote` | 종목 정의, 시세 값 |
-| `QuoteSource`, `YahooSource` | 시세 받아 오기 |
+| `QuoteSource`, `YahooSource`, `BybitSource`, `Http` | 시세 받아 오기 (Yahoo Finance, 바이비트) |
 | `Sparkline` | 추이 → 글자 그래프 |
 | `BoardRenderer`, `Page`, `Config` | 시세 → 화면 → 안경용 JSON |
 | `RokidHost` | Hi Rokid 찾기, 승인 토큰 받기 |

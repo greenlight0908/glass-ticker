@@ -6,8 +6,22 @@ import java.util.List;
 /** 시세판에 올릴 종목 한 줄. 설정 화면의 "표시명,심볼[,배수[,소수자리]]" 한 줄에 대응한다. */
 public final class Instrument {
 
-    /** 기본 목록. 심볼은 Yahoo Finance 표기. */
+    /**
+     * 기본 목록. 심볼은 Yahoo Finance 표기이고, "bybit:" 로 시작하면 바이비트 USDT 무기한 선물이다.
+     * 한 화면에 6줄이 들어가므로 앞의 6개가 첫 화면에 보인다.
+     */
     public static final String DEFAULTS =
+            "나스닥100선물,NQ=F\n"
+            + "SOXS(바이비트),bybit:SOXSUSDT\n"
+            + "코스피,^KS11\n"
+            + "코스닥,^KQ11\n"
+            + "원/달러,KRW=X\n"
+            + "엔/원(100),JPYKRW=X,100\n"
+            + "나스닥,^IXIC\n"
+            + "S&P500,^GSPC";
+
+    /** 0.2 이하 버전의 기본 목록. 손대지 않고 쓰던 사람은 새 기본 목록으로 바꿔 준다. */
+    static final String OLD_DEFAULTS =
             "코스피,^KS11\n"
             + "코스닥,^KQ11\n"
             + "원/달러,KRW=X\n"

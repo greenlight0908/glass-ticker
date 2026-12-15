@@ -4,13 +4,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Yahoo Finance 차트 엔드포인트(v8/finance/chart)에서 현재가와 당일 5분봉을 읽는다.
@@ -24,10 +19,6 @@ public final class YahooSource implements QuoteSource {
             "query1.finance.yahoo.com",
             "query2.finance.yahoo.com",
     };
-    private static final String USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) "
-            + "Chrome/126.0 Mobile Safari/537.36";
-
     @Override
     public Quote fetch(Instrument inst) throws IOException {
         IOException last = null;
@@ -36,43 +27,12 @@ public final class YahooSource implements QuoteSource {
                 String url = "https://" + host + "/v8/finance/chart/"
                         + URLEncoder.encode(inst.symbol, "UTF-8")
                         + "?interval=5m&range=1d&includePrePost=false";
-                return parse(inst, httpGet(url), System.currentTimeMillis());
+                return parse(inst, Http.get(url), System.currentTimeMillis());
             } catch (IOException e) {
                 last = e;
             }
         }
         throw last == null ? new IOException("no host") : last;
-    }
-
-    private static String httpGet(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            c.setRequestProperty("User-Agent", USER_AGENT);
-            c.setRequestProperty("Accept", "application/json");
-            int code = c.getResponseCode();
-            InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
-            String body = in == null ? "" : readAll(in);
-            if (code < 200 || code >= 300) {
-                throw new IOException("HTTP " + code);
-            }
-            return body;
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static String readAll(InputStream in) throws IOException {
-        try (InputStream s = in) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = s.read(buf)) > 0) {
-                out.write(buf, 0, n);
-            }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        }
     }
 
     /** 응답 JSON → Quote. 네트워크 없이 검증할 수 있도록 분리해 둔다. */

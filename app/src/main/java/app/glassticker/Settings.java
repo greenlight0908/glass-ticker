@@ -31,7 +31,8 @@ final class Settings {
     }
 
     String instrumentsText() {
-        return p.getString("instruments", Instrument.DEFAULTS);
+        String saved = p.getString("instruments", Instrument.DEFAULTS);
+        return saved.trim().equals(Instrument.OLD_DEFAULTS) ? Instrument.DEFAULTS : saved;
     }
 
     int intervalSec() {
