@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">글래스 시세판</string>
+    <string name="relay_label">글래스 시세판 Claude 중계</string>
+    <string name="relay_description">안경의 AI 버튼으로 Claude 대화를 시작했을 때만, 폰의 Claude 앱 화면에 새로 나타나는 글자를 읽어 로키드 안경에 보여 줍니다. Claude 앱 외의 화면은 읽지 않으며, 읽은 내용을 저장하거나 외부로 보내지 않습니다.</string>
+</resources>
